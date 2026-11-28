@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>FEAMS - Create Employee</title>
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 4px 20px;
+      margin-bottom: 8px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .form-actions .btn {
+      padding: 13px 24px;
+      font-size: 1rem;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .card .card-title {
+      margin: 0;
+      border-bottom: none;
+      padding-bottom: 0;
+      font-size: 1.2rem;
+    }
+
+    .card-head .page-subtitle {
+      margin: 4px 0 0;
+    }
+
+    .count-badge {
+      padding: 6px 14px;
+      font-size: 0.85rem;
+    }
+
+    .badge-orange {
+      background-color: var(--brand-orange);
+      color: #ffffff;
+    }
+
+    td.muted {
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ADMIN SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-container">
+        <img src="images/company-logo.png.png" alt="Aller Technologies Logo">
+      </div>
+      <div>
+        <h2>FEAMS Admin</h2>
+        <p style="color: var(--brand-orange); font-weight: 600; opacity: 1;">System Management</p>
+      </div>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="admin-dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>Admin Dashboard</span></a></li>
+      <li class="nav-group">
+        <a href="employees.html" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg><span>Employee Management</span></a>
+        <ul class="nav-sub-links">
+          <li><a href="employees.html" class="active-sub">Create Employee</a></li>
+          <li><a href="face-registration.html">Face Registration</a></li>
+        </ul>
+      </li>
+      <li><a href="attendance.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/></svg><span>Attendance Logs</span></a></li>
+      <li><a href="reports.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Reports</span></a></li>
+      <li><a href="iot-devices.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg><span>IoT Devices</span></a></li>
+      <li class="nav-spacer"><a href="#" id="logout-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-wrapper">
+
+    <header class="top-navbar">
+      <h3>Employee Management</h3>
+
+      <span id="backendStatus" class="badge badge-warning">
+        Checking Backend...
+      </span>
+    </header>
+
+    <main class="content-body">
+
+      <!-- STEP 1: CREATE EMPLOYEE -->
+      <div class="card" style="margin-bottom: 24px;">
+
+        <h3>Step 1 of 2 — Create Employee</h3>
+
+        <!-- Instructions -->
+        <section class="info-box">
+          <h4>New to employee registration?</h4>
+
+          <ol>
+            <li>
+              Enter the employee's personal and professional details accurately.
+            </li>
+            <li>
+              Fill in all required fields, including employee type,
+              department, and designation.
+            </li>
+            <li>
+              Verify the employee ID, email address, and other details
+              before creating the employee.
+            </li>
+            <li>
+              Select <strong>Create Employee</strong> and wait for
+              the success confirmation.
+            </li>
+          </ol>
+
+          <p>
+            After successful creation, keep the generated Employee ID handy.
+            You will need it in Step 2 to register the employee's face.
+          </p>
+        </section>
+
+        <!-- Shown after an employee is created -->
+        <div id="createSuccess" class="success-panel" role="status" aria-live="polite">
+          <strong>Employee created successfully!</strong>
+          <span id="createSuccessText"></span>
+          <div class="panel-actions">
+            <a id="goFaceLink" class="btn" href="face-registration.html">Register face now &rarr;</a>
+            <button type="button" id="setupLoginBtn" class="btn btn-orange">Create login</button>
+            <button type="button" id="addAnotherBtn" class="btn btn-outline">Add another employee</button>
+          </div>
+        </div>
+
+        <form id="createEmployeeForm">
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="empId">Employee ID</label>
+              <input type="text" id="empId"
+                     placeholder="e.g., EMP003" required>
+            </div>
+
+            <div class="form-group">
+              <label for="fullName">Full Name</label>
+              <input type="text" id="fullName"
+                     placeholder="e.g., John Doe" required>
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input type="email" id="email"
+                     placeholder="e.g., john@company.com" required>
+            </div>
+
+            <div class="form-group">
+              <label for="empType">Employee Type</label>
+              <select id="empType" required>
+                <option value="OFFICE">OFFICE</option>
+                <option value="FIELD">FIELD</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="department">Department</label>
+              <input type="text" id="department"
+                     placeholder="e.g., Sales" required>
+            </div>
+
+            <div class="form-group">
+              <label for="designation">Designation</label>
+              <input type="text" id="designation"
+                     placeholder="e.g., Field Executive" required>
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-block" id="createEmployeeBtn">
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="btn-label">Create Employee</span>
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- EMPLOYEE LOGIN ACCESS -->
+      <div class="card" id="loginCard" style="margin-bottom: 24px;">
+
+        <h3 class="card-title">Employee Login Access</h3>
+        <p class="page-subtitle">
+          Create the username and password an employee uses to sign in to the
+          employee portal. The username is the employee ID.
+        </p>
+
+        <form id="loginForm" autocomplete="off">
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="loginEmpId">Employee ID</label>
+              <input type="text" id="loginEmpId" list="employeeIdOptions"
+                     placeholder="e.g., EMP003" required>
+              <datalist id="employeeIdOptions"></datalist>
+            </div>
+
+            <div class="form-group">
+              <label for="loginPassword">Password <span class="muted">(min. 8 characters)</span></label>
+              <div class="password-row">
+                <input type="text" id="loginPassword" autocomplete="off"
+                       placeholder="Blank = auto-generate">
+                <button type="button" id="generatePasswordBtn"
+                        class="btn btn-outline btn-sm">Generate</button>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="login-actions">
+            <button type="submit" class="btn" id="createLoginBtn">
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="btn-label">Create Login</span>
+            </button>
+            <button type="button" class="btn btn-outline" id="resetPasswordBtn">
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="btn-label">Reset Password</span>
+            </button>
+          </div>
+
+        </form>
+
+        <!-- Shown once after a login is created or a password is reset -->
+        <div id="credBox" class="cred-box" role="status" aria-live="polite">
+          <strong id="credTitle">Login ready</strong>
+          <div class="cred-row">
+            <span class="cred-label">Username</span>
+            <code id="credUsername"></code>
+          </div>
+          <div class="cred-row">
+            <span class="cred-label">Password</span>
+            <code id="credPassword"></code>
+            <button type="button" id="copyCredBtn" class="btn btn-outline btn-sm">Copy both</button>
+          </div>
+          <p class="cred-note">
+            Save or share this password now &mdash; it cannot be shown again.
+            If it is lost, use Reset Password.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- CREATED EMPLOYEES DIRECTORY -->
+      <div class="card">
+
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Created Employees Directory</h3>
+            <p class="page-subtitle">
+              All registered employees ordered from newest to oldest.
+            </p>
+          </div>
+
+          <span id="totalEmployeeBadge"
+                class="badge badge-teal count-badge">
+            Total: 0
+          </span>
+        </div>
+
+        <div class="table-container" data-table-tools data-page-size="10" data-search-placeholder="Search employees by ID, name, email or department...">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Employee ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Type</th>
+                <th>Department</th>
+                <th>Designation</th>
+                <th>Login</th>
+              </tr>
+            </thead>
+
+            <tbody id="employeesTableBody">
+              <tr>
+                <td colspan="7" class="table-empty">
+                  Loading employee records...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- JAVASCRIPT -->
+  <script src="js/ui.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script>requireRole("ADMIN");</script>
+  <script src="js/api.js"></script>
+  <script>
+    attachLogoutHandler();
+  </script>
+
+  <script>
+    const BASE_URL =
+      typeof CONFIG !== "undefined"
+        ? CONFIG.API_BASE_URL
+        : "http://127.0.0.1:8000";
+
+    // Show a message even if js/ui.js is missing (falls back to alert).
+    function notify(message, type) {
+      if (window.UI && typeof UI.toast === "function") UI.toast(message, type);
+      else window.alert(message);
+    }
+
+    // Safely escape API values before rendering them in HTML.
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    // Load employees, newest first.
+    async function loadEmployees() {
+      const statusBadge = document.getElementById("backendStatus");
+      const tbody = document.getElementById("employeesTableBody");
+
+      try {
+        const response = await fetch(`${BASE_URL}/employees`, {
+          headers: authHeaders()
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to load employees");
+        }
+
+        if (statusBadge) {
+          statusBadge.innerText = "Backend Connected";
+          statusBadge.className = "badge badge-success";
+        }
+
+        const data = await response.json();
+        const employees = Array.isArray(data)
+          ? data
+          : (data.employees || []);
+
+        const sortedEmployees = [...employees].reverse();
+
+        await loadLogins();
+
+        document.getElementById("employeeIdOptions").innerHTML =
+          sortedEmployees.map(emp => `<option value="${escapeHTML(
+            emp.emp_id || emp.employee_id || ""
+          )}">`).join("");
+
+        document.getElementById("totalEmployeeBadge").innerText =
+          `Total: ${sortedEmployees.length}`;
+
+        if (sortedEmployees.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="table-empty">
+                No employees created yet.
+              </td>
+            </tr>`;
+          return;
+        }
+
+        tbody.innerHTML = sortedEmployees.map(emp => `
+          <tr>
+            <td>
+              <strong>${escapeHTML(
+                emp.emp_id || emp.employee_id || "N/A"
+              )}</strong>
+            </td>
+            <td>${escapeHTML(emp.full_name || emp.name || "N/A")}</td>
+            <td class="muted">${escapeHTML(emp.email || "N/A")}</td>
+            <td>
+              <span class="badge ${
+                emp.employee_type === "FIELD"
+                  ? "badge-orange"
+                  : "badge-teal"
+              }">
+                ${escapeHTML(emp.employee_type || "OFFICE")}
+              </span>
+            </td>
+            <td>${escapeHTML(emp.department || "N/A")}</td>
+            <td>${escapeHTML(emp.designation || "N/A")}</td>
+            <td class="nowrap">${loginCellHTML(emp.emp_id || emp.employee_id)}</td>
+          </tr>
+        `).join("");
+
+      } catch (err) {
+        console.error("Error loading employees:", err);
+
+        if (statusBadge) {
+          statusBadge.innerText = "Backend Connection Failed";
+          statusBadge.className = "badge badge-danger";
+        }
+
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="table-empty"
+                style="color: var(--brand-red);">
+              Failed to connect to backend.
+            </td>
+          </tr>`;
+      }
+    }
+
+    // Create employee and optionally continue to face registration.
+    document.getElementById("createEmployeeForm")
+      .addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        // This page handles the form itself, so stop the shared handler in
+        // js/api.js from sending a second "create employee" request.
+        e.stopImmediatePropagation();
+
+        const submitBtn = document.getElementById("createEmployeeBtn");
+        const submitLabel = submitBtn.querySelector(".btn-label");
+        submitBtn.disabled = true;
+        submitLabel.textContent = "Creating...";
+
+        const newEmp = {
+          emp_id: document.getElementById("empId").value.trim(),
+          full_name: document.getElementById("fullName").value.trim(),
+          email: document.getElementById("email").value.trim(),
+          employee_type: document.getElementById("empType").value,
+          department: document.getElementById("department").value.trim(),
+          designation: document.getElementById("designation").value.trim()
+        };
+
+        try {
+          // Uses the shared API helper so the request carries the login token.
+          // The ID is sent as both emp_id and employee_id so it works with
+          // either field name on the backend.
+          const created = await createEmployee({
+            ...newEmp,
+            employee_id: newEmp.emp_id
+          });
+
+          const createdId =
+            (created && (created.employee_id || created.emp_id)) ||
+            newEmp.emp_id;
+
+          document.getElementById("createEmployeeForm").reset();
+          showCreateSuccess(createdId);
+          notify(`Employee ${createdId} created successfully.`, "success");
+
+          await loadEmployees();
+
+        } catch (err) {
+          console.error("Error creating employee:", err);
+          notify("Error creating employee: " + (err.message || "Could not connect to API."), "error");
+        } finally {
+          submitBtn.disabled = false;
+          submitLabel.textContent = "Create Employee";
+        }
+      });
+
+    // Success panel with the next step (replaces the old confirm pop-up).
+    function showCreateSuccess(employeeId) {
+      const panel = document.getElementById("createSuccess");
+      document.getElementById("createSuccessText").textContent =
+        `Next step: register the face for employee ${employeeId}.`;
+      document.getElementById("goFaceLink").href =
+        `face-registration.html?employee_id=${encodeURIComponent(employeeId)}`;
+      panel.classList.add("is-visible");
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    document.getElementById("addAnotherBtn").addEventListener("click", () => {
+      document.getElementById("createSuccess").classList.remove("is-visible");
+      document.getElementById("empId").focus();
+    });
+
+    // ------------------------------------------------------------
+    // Employee login access (admin creates username + password)
+    // ------------------------------------------------------------
+    let employeeLogins = {};   // employee_id -> { username, is_active }
+
+    async function loadLogins() {
+      try {
+        const data = await apiFetch("/employee-logins");
+        employeeLogins = {};
+        (data.logins || []).forEach(l => { employeeLogins[l.employee_id] = l; });
+      } catch (err) {
+        // Older backend without this endpoint: just hide login status.
+        console.warn("Could not load employee logins:", err);
+        employeeLogins = {};
+      }
+    }
+
+    function loginCellHTML(employeeId) {
+      const id = escapeHTML(employeeId || "");
+      const login = employeeLogins[employeeId];
+
+      if (!login) {
+        return `<span class="badge badge-warning">No login</span>
+          <span class="row-actions">
+            <button type="button" class="btn btn-outline btn-sm"
+                    data-action="setup" data-id="${id}">Set up</button>
+          </span>`;
+      }
+
+      return `<span class="badge ${login.is_active ? "badge-success" : "badge-danger"}">
+          ${login.is_active ? "Active" : "Disabled"}</span>
+        <span class="row-actions">
+          <button type="button" class="btn btn-outline btn-sm"
+                  data-action="reset" data-id="${id}">Reset password</button>
+          <button type="button" class="btn btn-outline btn-sm"
+                  data-action="toggle" data-id="${id}"
+                  data-active="${login.is_active ? "1" : "0"}">
+            ${login.is_active ? "Disable" : "Enable"}</button>
+        </span>`;
+    }
+
+    function focusLoginCard(employeeId) {
+      const idInput = document.getElementById("loginEmpId");
+      idInput.value = employeeId || "";
+      document.getElementById("credBox").classList.remove("is-visible");
+      document.getElementById("loginCard")
+        .scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("loginPassword").focus();
+    }
+
+    function generatePassword(length = 10) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+      const random = new Uint32Array(length);
+      crypto.getRandomValues(random);
+      return Array.from(random, n => chars[n % chars.length]).join("");
+    }
+
+    function showCredentials(title, username, password) {
+      document.getElementById("credTitle").textContent = title;
+      document.getElementById("credUsername").textContent = username;
+      document.getElementById("credPassword").textContent = password;
+      const box = document.getElementById("credBox");
+      box.classList.add("is-visible");
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    async function submitLogin(kind) {
+      const idInput = document.getElementById("loginEmpId");
+      const pwInput = document.getElementById("loginPassword");
+      const employeeId = idInput.value.trim();
+      const password = pwInput.value.trim();
+
+      if (!employeeId) {
+        notify("Enter the employee ID first.", "warning");
+        idInput.focus();
+        return;
+      }
+
+      if (password && password.length < 8) {
+        notify("Password must be at least 8 characters (or leave it blank to auto-generate).", "warning");
+        pwInput.focus();
+        return;
+      }
+
+      const btn = document.getElementById(kind === "create" ? "createLoginBtn" : "resetPasswordBtn");
+      const label = btn.querySelector(".btn-label");
+      const original = label.textContent;
+      document.getElementById("createLoginBtn").disabled = true;
+      document.getElementById("resetPasswordBtn").disabled = true;
+      label.textContent = kind === "create" ? "Creating..." : "Resetting...";
+
+      try {
+        const endpoint = kind === "create"
+          ? `/employees/${encodeURIComponent(employeeId)}/login`
+          : `/employees/${encodeURIComponent(employeeId)}/reset-password`;
+
+        const result = await apiFetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: password || null })
+        });
+
+        showCredentials(
+          kind === "create"
+            ? `Login created for ${result.employee_name || employeeId}`
+            : `Password reset for ${result.employee_name || employeeId}`,
+          result.username,
+          result.password
+        );
+        notify(
+          kind === "create" ? `Login created for ${employeeId}.` : `Password reset for ${employeeId}.`,
+          "success"
+        );
+
+        pwInput.value = "";
+        await loadEmployees();
+
+      } catch (err) {
+        console.error("Employee login error:", err);
+        notify((kind === "create" ? "Could not create login: " : "Could not reset password: ") +
+               (err.message || "Could not connect to API."), "error");
+      } finally {
+        document.getElementById("createLoginBtn").disabled = false;
+        document.getElementById("resetPasswordBtn").disabled = false;
+        label.textContent = original;
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", e => {
+      e.preventDefault();
+      submitLogin("create");
+    });
+
+    document.getElementById("resetPasswordBtn")
+      .addEventListener("click", () => submitLogin("reset"));
+
+    document.getElementById("generatePasswordBtn")
+      .addEventListener("click", () => {
+        document.getElementById("loginPassword").value = generatePassword();
+      });
+
+    document.getElementById("copyCredBtn").addEventListener("click", async () => {
+      const text =
+        `Username: ${document.getElementById("credUsername").textContent}\n` +
+        `Password: ${document.getElementById("credPassword").textContent}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        notify("Username and password copied.", "success");
+      } catch (_) {
+        notify("Copy is not available here — please select and copy the text.", "warning");
+      }
+    });
+
+    document.getElementById("setupLoginBtn").addEventListener("click", () => {
+      const match = document.getElementById("goFaceLink").href.match(/employee_id=([^&]+)/);
+      focusLoginCard(match ? decodeURIComponent(match[1]) : "");
+    });
+
+    // Buttons inside the directory table (Set up / Reset password / Enable / Disable)
+    document.getElementById("employeesTableBody").addEventListener("click", async e => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+
+      const employeeId = btn.dataset.id;
+
+      if (btn.dataset.action === "setup" || btn.dataset.action === "reset") {
+        focusLoginCard(employeeId);
+        return;
+      }
+
+      if (btn.dataset.action === "toggle") {
+        const enable = btn.dataset.active !== "1";
+        if (!enable && !confirm(`Disable login for ${employeeId}? They will be signed out.`)) return;
+
+        btn.disabled = true;
+        try {
+          await apiFetch(`/employees/${encodeURIComponent(employeeId)}/login/status`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ is_active: enable })
+          });
+          notify(`Login ${enable ? "enabled" : "disabled"} for ${employeeId}.`, "success");
+          await loadEmployees();
+        } catch (err) {
+          btn.disabled = false;
+          notify("Could not update login: " + (err.message || "Could not connect to API."), "error");
+        }
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", loadEmployees);
+  </script>
+
+</body>
+</html>

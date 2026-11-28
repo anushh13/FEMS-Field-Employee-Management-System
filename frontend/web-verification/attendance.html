@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FEAMS - Attendance Log</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .page-header h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 2px;
+    }
+
+    .badge-wrap {
+      white-space: normal;
+      border-radius: 10px;
+      max-width: 190px;
+    }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color, #dce5e9);
+      border-radius: 12px;
+      background: var(--surface, #fff);
+      box-shadow: 0 2px 8px rgba(15, 34, 40, 0.08);
+    }
+
+    .table {
+      width: 100%;
+      min-width: 0;
+      table-layout: auto;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .table th,
+    .table td {
+      padding: 12px 8px;
+      font-size: 0.84rem;
+      vertical-align: middle;
+      border-bottom: 1px solid #e6edf0;
+    }
+
+    .table th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #e6f3f7;
+      color: #075b78;
+      font-size: 0.73rem;
+      letter-spacing: 0.45px;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .table tbody tr:nth-child(even) { background: #f8fbfc; }
+    .table tbody tr:hover { background: #eef8fb; }
+    .table tbody tr:last-child td { border-bottom: 0; }
+    .table-empty { text-align: center; padding: 28px 16px !important; color: var(--text-muted); }
+
+    .table .badge {
+      font-size: 0.74rem;
+      padding: 3px 9px;
+    }
+
+    td.nowrap {
+      white-space: normal;
+      min-width: 84px;
+    }
+
+    td.muted {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    td.location-cell {
+      min-width: 120px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .location-name {
+      display: block;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .location-coordinates {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+
+    .reports-panel {
+      margin-bottom: 22px;
+      padding: 18px;
+      border: 1px solid var(--border-color, #dce5e9);
+      border-radius: 10px;
+      background: var(--surface, #fff);
+    }
+
+    .reports-panel h3 {
+      margin: 0 0 6px;
+      color: var(--text-main);
+      font-size: 1.05rem;
+    }
+
+    .reports-panel p {
+      margin: 0 0 14px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .reports-controls {
+      display: flex;
+      align-items: end;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .reports-controls label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .reports-controls input[type="date"] {
+      min-height: 38px;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font: inherit;
+    }
+
+    .report-button {
+      min-height: 38px;
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+    }
+
+    .report-button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .report-button-download {
+      background: var(--brand-blue, #087ea4);
+      color: #fff;
+    }
+
+    .report-button-email {
+      background: var(--brand-orange, #f59e0b);
+      color: #1f2937;
+    }
+
+    #reportMessage {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+
+    #reportMessage.success {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    #reportMessage.error {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-container">
+        <img src="images/company-logo.png.png" alt="Aller Technologies Logo">
+      </div>
+      <div>
+        <h2>FEAMS Admin</h2>
+        <p style="color: var(--brand-orange); font-weight: 600; opacity: 1;">System Management</p>
+      </div>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="admin-dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>Admin Dashboard</span></a></li>
+      <li class="nav-group">
+        <a href="employees.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg><span>Employee Management</span></a>
+        <ul class="nav-sub-links">
+          <li><a href="employees.html">Create Employee</a></li>
+          <li><a href="face-registration.html">Face Registration</a></li>
+        </ul>
+      </li>
+      <li><a href="attendance.html" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/></svg><span>Attendance Logs</span></a></li>
+      <li><a href="reports.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Reports</span></a></li>
+      <li><a href="iot-devices.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg><span>IoT Devices</span></a></li>
+      <li class="nav-spacer"><a href="#" id="logout-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+
+    <header class="top-navbar">
+      <h3>Attendance Logs</h3>
+
+      <span id="backendStatus" class="badge badge-warning">
+        Checking Backend...
+      </span>
+    </header>
+
+    <main class="content-body">
+
+      <div class="page-header">
+        <div>
+          <h2>Daily Attendance</h2>
+          <p>
+            Browse check-ins and check-outs by date, including location, verification, and alerts.
+          </p>
+        </div>
+      </div>
+
+      <section class="reports-panel" aria-labelledby="attendanceFilterHeading">
+        <h3 id="attendanceFilterHeading">Filter Attendance</h3>
+        <p>Select a date to view attendance records for that day.</p>
+        <div class="reports-controls">
+          <label for="reportDate">
+            Attendance date
+            <input type="date" id="reportDate" required>
+          </label>
+          <button type="button" id="filterAttendanceBtn" class="report-button report-button-download">
+            View Attendance
+          </button>
+        </div>
+      </section>
+
+      <div id="alertBox"
+           class="alert alert-error"
+           style="display: none;">
+      </div>
+
+      <div class="table-container" data-table-tools data-page-size="15" data-search-placeholder="Search employee, status, location...">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Log ID</th>
+              <th>Employee ID</th>
+              <th>Name</th>
+              <th>Session</th>
+              <th>Check-In Time</th>
+              <th>Check-Out Time</th>
+              <th>Status</th>
+              <th>Location / GPS</th>
+              <th>Verification</th>
+              <th>Location / Alerts</th>
+            </tr>
+          </thead>
+
+          <tbody id="attendance-logs-body">
+            <tr>
+              <td colspan="10" class="table-empty">
+                Loading attendance logs...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- JavaScript dependencies -->
+  <script src="js/ui.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script>requireRole("ADMIN");</script>
+  <script src="js/api.js"></script>
+  <script>
+    attachLogoutHandler();
+  </script>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", async () => {
+      const tableBody =
+        document.getElementById("attendance-logs-body");
+
+      const alertBox =
+        document.getElementById("alertBox");
+
+      const backendStatus =
+        document.getElementById("backendStatus");
+
+      // Attendance date filter. Report generation and email actions are now on reports.html.
+      const reportDateInput = document.getElementById("reportDate");
+
+      function getLocalDateString() {
+        const now = new Date();
+        const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+        return local.toISOString().slice(0, 10);
+      }
+
+      reportDateInput.value = getLocalDateString();
+
+      // Safely format a date/time value.
+      function formatDateTime(value) {
+        if (!value) return "N/A";
+        return String(value).replace("T", " ");
+      }
+
+      // Escape database/API values before inserting them into HTML.
+      function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[char]);
+      }
+
+      // Select a usable location and retain GPS as a fallback.
+      function getLocationDetails(log) {
+        const checkIn = log.web_location?.check_in || null;
+        const checkOut = log.web_location?.check_out || null;
+        const tracking = log.web_location?.tracking || [];
+
+        // Prefer check-in location, then the latest tracking
+        // location, then check-out location.
+        const trackingLocation =
+          tracking.length > 0
+            ? tracking[tracking.length - 1]
+            : null;
+
+        const location =
+          checkIn ||
+          trackingLocation ||
+          checkOut ||
+          log.location_data ||
+          {};
+
+        const name =
+          location.location_name ||
+          location.name ||
+          log.location_name ||
+          "";
+
+        const latitude =
+          location.latitude ?? log.latitude;
+
+        const longitude =
+          location.longitude ?? log.longitude;
+
+        const hasCoordinates =
+          latitude !== null &&
+          latitude !== undefined &&
+          longitude !== null &&
+          longitude !== undefined &&
+          Number.isFinite(Number(latitude)) &&
+          Number.isFinite(Number(longitude));
+
+        const coordinates = hasCoordinates
+          ? `${Number(latitude).toFixed(5)}, ${Number(longitude).toFixed(5)}`
+          : "";
+
+        return {
+          name: name || "",
+          coordinates,
+          display: name || coordinates || "Location unavailable"
+        };
+      }
+
+      async function loadAttendanceLogs() {
+      const selectedDate = reportDateInput.value || getLocalDateString();
+      tableBody.innerHTML = `<tr><td colspan="10" class="table-empty">Loading attendance for ${escapeHTML(selectedDate)}...</td></tr>`;
+      alertBox.style.display = "none";
+      try {
+        // Fetch the combined report for the selected date.
+        const report = await apiFetch(`/attendance/report?report_date=${encodeURIComponent(selectedDate)}`);
+
+        backendStatus.className = "badge badge-success";
+        backendStatus.innerText = "Backend Connected";
+
+        const employees = report?.employees || [];
+        const logs = [];
+
+        // Convert nested report data into individual sessions.
+        employees.forEach(employee => {
+          (employee.sessions || []).forEach(session => {
+            logs.push({
+              attendance_id: session.attendance_id,
+              session_name: session.session_name,
+              employee_id: employee.employee_id,
+              employee_name: employee.employee_name,
+              attendance_date: employee.attendance_date,
+              check_in_time: session.check_in_time,
+              check_out_time: session.check_out_time,
+              source: session.source,
+              status: session.status,
+
+              // Support both the nested API structure and
+              // direct location fields from the updated backend.
+              web_location: session.web_location,
+              location_name: session.location_name,
+              latitude: session.latitude,
+              longitude: session.longitude,
+
+              location_alerts: session.location_alerts || []
+            });
+          });
+        });
+
+        if (logs.length === 0) {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="10" class="table-empty">
+                No attendance records found for ${escapeHTML(selectedDate)}.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        // Newest attendance sessions first.
+        logs.sort((a, b) => {
+          const dateA = new Date(
+            a.check_in_time || a.attendance_date || 0
+          ).getTime();
+
+          const dateB = new Date(
+            b.check_in_time || b.attendance_date || 0
+          ).getTime();
+
+          return dateB - dateA;
+        });
+
+        tableBody.innerHTML = logs.map(log => {
+          const location = getLocationDetails(log);
+
+          const locationHTML = `
+            <span class="location-name">
+              ${escapeHTML(location.display)}
+            </span>
+            ${
+              location.name && location.coordinates
+                ? `<span class="location-coordinates">
+                     GPS: ${escapeHTML(location.coordinates)}
+                   </span>`
+                : ""
+            }
+          `;
+
+          const alerts = log.location_alerts || [];
+          let alertText = "No alerts";
+          let alertClass = "badge badge-success";
+
+          if (alerts.length > 0) {
+            const latestAlert = alerts[alerts.length - 1];
+            alertText = `⚠️ ${latestAlert.alert_message || "Location alert"}`;
+            alertClass = "badge badge-warning badge-wrap";
+          }
+
+          // Derive today's session status from the timestamps.
+          const hasCheckIn = Boolean(log.check_in_time);
+          const hasCheckOut = Boolean(log.check_out_time);
+
+          const statusText = hasCheckIn && hasCheckOut
+            ? "Completed"
+            : hasCheckIn
+              ? "In Progress"
+              : "Not Started";
+
+          const statusClass = hasCheckIn && hasCheckOut
+            ? "badge-success"
+            : hasCheckIn
+              ? "badge-warning"
+              : "badge-secondary";
+
+          const verificationText = "Face Verified";
+
+          const checkInText = formatDateTime(log.check_in_time);
+          const checkOutText = formatDateTime(log.check_out_time);
+
+          return `
+            <tr>
+              <td class="muted">
+                #${escapeHTML(log.attendance_id)}
+              </td>
+
+              <td>
+                <strong>${escapeHTML(log.employee_id)}</strong>
+              </td>
+
+              <td>${escapeHTML(log.employee_name)}</td>
+
+              <td>
+                <span class="badge ${log.session_name === "Morning" ? "badge-warning" : "badge-success"}">
+                  ${escapeHTML(log.session_name || "-")}
+                </span>
+              </td>
+
+              <td class="nowrap">
+                ${escapeHTML(checkInText)}
+              </td>
+
+              <td class="nowrap">
+                ${escapeHTML(checkOutText)}
+              </td>
+
+              <td>
+                <span class="badge ${statusClass}">
+                  ${escapeHTML(statusText)}
+                </span>
+              </td>
+
+              <td class="location-cell">
+                ${locationHTML}
+              </td>
+
+              <td>
+                <span class="badge badge-success">
+                  ✓ ${verificationText}
+                </span>
+              </td>
+
+              <td>
+                <span class="${alertClass}">
+                  ${escapeHTML(alertText)}
+                </span>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+      } catch (error) {
+        console.error("Failed to load attendance logs:", error);
+
+        alertBox.style.display = "block";
+        alertBox.innerText =
+          error.message || "Failed to load attendance logs.";
+
+        backendStatus.className = "badge badge-warning";
+        backendStatus.innerText = "Attendance API Error";
+
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="10" class="table-empty"
+                style="color: var(--brand-red);">
+              Failed to load attendance logs for ${escapeHTML(reportDateInput.value || getLocalDateString())}.
+            </td>
+          </tr>
+        `;
+      }
+      }
+
+      document.getElementById("filterAttendanceBtn").addEventListener("click", loadAttendanceLogs);
+      reportDateInput.addEventListener("change", () => {
+        // Keep the selected date ready for both filtering and report actions.
+      });
+      await loadAttendanceLogs();
+    });
+  </script>
+
+</body>
+</html>

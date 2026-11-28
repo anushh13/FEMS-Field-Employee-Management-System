@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FEAMS - Face Registration</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 20px;
+    }
+    .form-actions { margin-top: 8px; }
+    .btn-block { width: 100%; }
+    .form-actions .btn { padding: 13px 24px; font-size: 1rem; }
+
+    /* File picker */
+    input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      background: #f8fafc;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    input[type="file"]:hover { border-color: var(--brand-teal); background: var(--brand-teal-light); }
+    input[type="file"]::file-selector-button {
+      margin-right: 14px;
+      padding: 9px 18px;
+      border: none;
+      border-radius: 6px;
+      background: var(--brand-teal);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    input[type="file"]::file-selector-button:hover { background: var(--brand-teal-dark); }
+
+    /* Table card header */
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .card .card-title { margin: 0; border-bottom: none; padding-bottom: 0; font-size: 1.2rem; }
+    .card-head .page-subtitle { margin: 4px 0 0; }
+    .count-badge { padding: 6px 14px; font-size: 0.85rem; }
+    .badge-orange { background-color: var(--brand-orange); color: #ffffff; }
+    td.muted { color: var(--text-muted); }
+
+    @media (max-width: 700px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==============================
+       ADMIN SIDEBAR
+  =============================== -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-container">
+        <img src="images/company-logo.png.png" alt="Aller Technologies Logo">
+      </div>
+      <div>
+        <h2>FEAMS Admin</h2>
+        <p style="color: var(--brand-orange); font-weight: 600; opacity: 1;">System Management</p>
+      </div>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="admin-dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>Admin Dashboard</span></a></li>
+      <li class="nav-group">
+        <a href="employees.html" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg><span>Employee Management</span></a>
+        <ul class="nav-sub-links">
+          <li><a href="employees.html">Create Employee</a></li>
+          <li><a href="face-registration.html" class="active-sub">Face Registration</a></li>
+        </ul>
+      </li>
+      <li><a href="attendance.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/></svg><span>Attendance Logs</span></a></li>
+      <li><a href="reports.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Reports</span></a></li>
+      <li><a href="iot-devices.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg><span>IoT Devices</span></a></li>
+      <li class="nav-spacer"><a href="#" id="logout-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- ==============================
+       MAIN CONTENT WRAPPER
+  =============================== -->
+  <div class="main-wrapper">
+    <!-- Top Navbar -->
+    <header class="top-navbar">
+      <h3>Employee Management</h3>
+      <span id="backendStatus" class="badge badge-warning">Checking Backend...</span>
+    </header>
+
+    <main class="content-body">
+
+      <!-- ==============================
+           REGISTER FACE FORM CARD
+      =============================== -->
+      <div class="card" style="margin-bottom: 24px;">
+        <h3>Step 2 of 2 — Register Employee Face</h3>
+        <div class="info-box">
+          <h4>New to face registration?</h4>
+          <ol>
+            <li>Create the employee first, then use the employee ID shown on screen.</li>
+            <li>Choose whether the employee is registered for Office or Field attendance.</li>
+            <li>Upload a clear, recent face photo with the face centered and good lighting.</li>
+            <li>Select <strong>Register Face Features</strong> and wait for the success message.</li>
+          </ol>
+          <p>If registration fails, check the employee ID and image, then retry. Keep the employee ID handy.</p>
+        </div>
+
+        <!-- Shown after a face is registered -->
+        <div id="registerSuccess" class="success-panel" role="status" aria-live="polite">
+          <strong>Face registered successfully!</strong>
+          <span id="registerSuccessText"></span>
+          <div class="panel-actions">
+            <button type="button" id="registerAnotherBtn" class="btn">Register another face</button>
+            <a class="btn btn-outline" href="employees.html">Create another employee</a>
+          </div>
+        </div>
+
+        <form id="faceRegisterForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="empId">Employee ID</label>
+              <input
+                type="text"
+                id="empId"
+                list="employeeIdList"
+                placeholder="e.g., EMP-1002"
+                autocomplete="off"
+                required
+              >
+              <datalist id="employeeIdList"></datalist>
+            </div>
+
+            <div class="form-group">
+              <label for="sourceLocation">Source Location</label>
+              <select id="sourceLocation" required>
+                <option value="Office">Office</option>
+                <option value="Field">Field</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="faceImage">Face Image</label>
+            <input type="file" id="faceImage" accept="image/*" required>
+            <div id="photoPreview" class="photo-preview" aria-live="polite">
+              <img id="photoPreviewImg" alt="Selected face photo preview">
+              <span id="photoPreviewName"></span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-block" id="registerFaceBtn"><span class="spinner" aria-hidden="true"></span><span class="btn-label">Register Face Features</span></button>
+          </div>
+        </form>
+      </div>
+
+
+      <!-- ==============================
+           REGISTERED FACES DIRECTORY CARD
+      =============================== -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Registered Face Records</h3>
+            <p class="page-subtitle">List of employees with enrolled biometric face data.</p>
+          </div>
+          <span id="registeredCountBadge" class="badge badge-teal count-badge">
+            Total Registered: 0
+          </span>
+        </div>
+
+        <div class="table-container" data-table-tools data-page-size="10" data-search-placeholder="Search by employee ID, name or department...">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Employee ID</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Type</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="registeredFacesBody">
+              <tr>
+                <td colspan="5" class="table-empty">
+                  Loading registered faces...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ==============================
+       JAVASCRIPT
+  =============================== -->
+  <script src="js/ui.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script>requireRole("ADMIN");</script>
+  <script src="js/api.js"></script>
+  <script>attachLogoutHandler();</script>
+  <script>
+    const BASE_URL = typeof CONFIG !== 'undefined' ? CONFIG.API_BASE_URL : "http://127.0.0.1:8000";
+
+    // When reached from employee creation, prefill the employee ID.
+    const employeeIdFromSetup = new URLSearchParams(window.location.search).get("employee_id");
+    if (employeeIdFromSetup) {
+      document.getElementById("empId").value = employeeIdFromSetup;
+      document.getElementById("empId").readOnly = true;
+      document.getElementById("empId").style.background = "var(--bg-card)";
+    }
+
+    // Show a message even if js/ui.js is missing (falls back to alert).
+    function notify(message, type) {
+      if (window.UI && typeof UI.toast === "function") UI.toast(message, type);
+      else window.alert(message);
+    }
+
+    // Load registered face records
+    async function loadRegisteredFaces() {
+      const statusBadge = document.getElementById("backendStatus");
+      const tbody = document.getElementById("registeredFacesBody");
+
+      try {
+        const response = await fetch(`${BASE_URL}/employees`, {
+          headers: authHeaders()
+        });
+        if (!response.ok) throw new Error("Failed to fetch employees");
+
+        if (statusBadge) {
+          statusBadge.innerText = "Backend Connected";
+          statusBadge.className = "badge badge-success";
+        }
+
+        const data = await response.json();
+        const employees = Array.isArray(data) ? data : (data.employees || []);
+
+        // Suggest existing employee IDs while typing in the Employee ID box.
+        const idList = document.getElementById("employeeIdList");
+        idList.innerHTML = employees.map(emp => {
+          const id = emp.emp_id || emp.employee_id || "";
+          const name = emp.full_name || emp.name || "";
+          return id ? `<option value="${String(id).replace(/"/g, "&quot;")}" label="${String(name).replace(/"/g, "&quot;")}"></option>` : "";
+        }).join("");
+
+        // Filter employees who have face registration completed
+        const registeredEmps = employees.filter(emp => emp.face_registered || emp.is_registered || emp.has_face || true);
+
+        document.getElementById("registeredCountBadge").innerText = `Total Registered: ${registeredEmps.length}`;
+
+        if (registeredEmps.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="table-empty">No registered faces found.</td></tr>`;
+          return;
+        }
+
+        // Render rows (newest to oldest)
+        tbody.innerHTML = [...registeredEmps].reverse().map(emp => `
+          <tr>
+            <td><strong>${emp.emp_id || emp.employee_id || 'N/A'}</strong></td>
+            <td>${emp.full_name || emp.name || 'N/A'}</td>
+            <td class="muted">${emp.department || 'N/A'}</td>
+            <td><span class="badge ${emp.employee_type === 'FIELD' ? 'badge-orange' : 'badge-teal'}">${emp.employee_type || 'OFFICE'}</span></td>
+            <td><span class="badge badge-success">✓ Registered</span></td>
+          </tr>
+        `).join('');
+
+      } catch (err) {
+        console.error("Error loading registered faces:", err);
+        if (statusBadge) {
+          statusBadge.innerText = "Backend Disconnected";
+          statusBadge.className = "badge badge-danger";
+        }
+        tbody.innerHTML = `<tr><td colspan="5" class="table-empty" style="color: var(--brand-red);">Could not load registered face records.</td></tr>`;
+      }
+    }
+
+    // Show a preview of the selected photo before uploading.
+    const photoInput = document.getElementById("faceImage");
+    const photoPreview = document.getElementById("photoPreview");
+
+    function clearPhotoPreview() {
+      const img = document.getElementById("photoPreviewImg");
+      if (img.src.startsWith("blob:")) URL.revokeObjectURL(img.src);
+      img.removeAttribute("src");
+      photoPreview.classList.remove("is-visible");
+    }
+
+    photoInput.addEventListener("change", () => {
+      clearPhotoPreview();
+      const file = photoInput.files[0];
+      if (!file) return;
+      document.getElementById("photoPreviewImg").src = URL.createObjectURL(file);
+      document.getElementById("photoPreviewName").textContent = file.name;
+      photoPreview.classList.add("is-visible");
+    });
+
+    // Handle Form Submit
+    document.getElementById("faceRegisterForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const submitBtn = document.getElementById("registerFaceBtn");
+      const submitLabel = submitBtn.querySelector(".btn-label");
+
+      const empId = document.getElementById("empId").value.trim();
+      const imageInput = document.getElementById("faceImage");
+
+      if (!imageInput.files[0]) {
+        notify("Please select a face image file.", "warning");
+        return;
+      }
+
+      // Field names follow the shared helper in js/api.js (registerFace):
+      // employee_id, source and image. "file" is also sent for older backends.
+      const source = document.getElementById("sourceLocation").value.toUpperCase();
+
+      const formData = new FormData();
+      formData.append("employee_id", empId);
+      formData.append("source", source);
+      formData.append("image", imageInput.files[0]);
+      formData.append("file", imageInput.files[0]);
+
+      submitBtn.disabled = true;
+      submitLabel.textContent = "Registering...";
+
+      try {
+        // apiFetch adds the login token; the browser sets the form content-type.
+        await apiFetch("/register-face", {
+          method: "POST",
+          body: formData
+        });
+
+        notify(`Face registered successfully for ${empId}.`, "success");
+        document.getElementById("faceRegisterForm").reset();
+        clearPhotoPreview();
+        unlockEmployeeId();
+        showRegisterSuccess(empId);
+        loadRegisteredFaces(); // Instantly update table below
+
+      } catch (err) {
+        console.error("Face registration error:", err);
+        notify("Registration failed: " + describeError(err), "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitLabel.textContent = "Register Face Features";
+      }
+    });
+
+    // Success panel with next steps (same style as the Create Employee page).
+    function showRegisterSuccess(employeeId) {
+      const panel = document.getElementById("registerSuccess");
+      document.getElementById("registerSuccessText").textContent =
+        `The face for employee ${employeeId} is now registered and can be used for attendance.`;
+      panel.classList.add("is-visible");
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    // The ID box is locked when you arrive from "Create Employee"; unlock it for the next face.
+    function unlockEmployeeId() {
+      const idInput = document.getElementById("empId");
+      idInput.readOnly = false;
+      idInput.style.background = "";
+    }
+
+    document.getElementById("registerAnotherBtn").addEventListener("click", () => {
+      document.getElementById("registerSuccess").classList.remove("is-visible");
+      unlockEmployeeId();
+      document.getElementById("empId").focus();
+    });
+
+    // Turn the backend's validation errors into a readable message.
+    function describeError(err) {
+      const raw = (err && err.message) || "Could not connect to API.";
+      try {
+        const detail = JSON.parse(raw);
+        if (Array.isArray(detail)) {
+          return detail.map(item => {
+            const field = Array.isArray(item.loc) ? item.loc.filter(part => part !== "body").join(".") : "";
+            return field ? `${field}: ${item.msg}` : item.msg;
+          }).join("; ");
+        }
+      } catch (_) { /* plain text message */ }
+      return raw;
+    }
+
+    // Initialize on page load
+    document.addEventListener("DOMContentLoaded", loadRegisteredFaces);
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FEAMS - Login</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Page-specific styles for the login screen.
+       Colours come from the shared palette in css/style.css. */
+    body {
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background: linear-gradient(135deg, var(--brand-navy) 0%, #12404f 55%, var(--brand-teal-dark) 100%) fixed;
+    }
+
+    /* Soft rounded squares echo the "leaves" in the Aller logo */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      border-radius: 28%;
+      pointer-events: none;
+    }
+    body::before {
+      width: 340px; height: 340px;
+      top: -110px; left: -90px;
+      background: rgba(243, 146, 0, 0.14);
+      transform: rotate(18deg);
+    }
+    body::after {
+      width: 420px; height: 420px;
+      bottom: -160px; right: -120px;
+      background: rgba(255, 255, 255, 0.06);
+      transform: rotate(-14deg);
+    }
+
+    .portal-card {
+      margin: auto;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      padding: 36px 36px 30px;
+      background: #ffffff;
+      border-radius: 18px;
+      border-top: 5px solid var(--brand-orange);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+      text-align: center;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    /* Side scroll bar in brand colours */
+    html { scrollbar-width: thin; scrollbar-color: var(--brand-teal) var(--brand-navy); }
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: var(--brand-navy); }
+    ::-webkit-scrollbar-thumb { background: var(--brand-teal); border-radius: 8px; border: 2px solid var(--brand-navy); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--brand-orange); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .portal-card { animation: none; }
+    }
+
+    .portal-logo-box {
+      width: 100%;
+      max-width: 320px;
+      margin: -14px auto 6px;
+    }
+
+    .portal-logo-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 190px;
+      object-fit: contain;
+    }
+
+    .portal-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.4px;
+      margin-bottom: 4px;
+    }
+
+    .portal-subtitle {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 26px;
+    }
+
+    .login-form { text-align: left; }
+
+    .login-form .login-label {
+      font-size: 0.86rem;
+      margin: 0 0 7px;
+      color: #334155;
+    }
+
+    .login-form .login-input {
+      padding: 13px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      background-color: var(--brand-teal);
+      color: #ffffff;
+      border: 2px solid var(--brand-teal);
+      box-shadow: 0 4px 12px rgba(19, 128, 161, 0.25);
+      transition: background-color 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-login:hover:not(:disabled) {
+      background-color: var(--brand-teal-dark);
+      border-color: var(--brand-teal-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(19, 128, 161, 0.35);
+    }
+
+    .btn-login:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    .btn-login:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .login-error {
+      display: none;
+      margin: 0 0 16px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fdecec;
+      color: #a8151e;
+      border: 1px solid #f6c4c7;
+      border-left: 4px solid var(--brand-red);
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    .login-hint {
+      margin-top: 14px;
+      color: #5b6b7f;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .forgot-link { color: var(--brand-teal-dark); font-weight: 700; text-decoration: none; }
+    .forgot-link:hover { text-decoration: underline; color: var(--brand-orange); }
+
+    .portal-footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.78rem;
+      color: #5b6b7f;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .portal-footer span { color: var(--brand-teal); }
+
+    @media (max-width: 480px) {
+      .portal-card { padding: 28px 20px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-card">
+    <div class="portal-logo-box">
+      <img src="images/company-logo.png.png" alt="Aller Technologies Logo">
+    </div>
+
+    <h1 class="portal-title">Welcome to FEAMS</h1>
+    <p class="portal-subtitle">Field Employee Management System</p>
+
+    <form id="login-form" class="login-form">
+      <label class="login-label" for="username">Employee / Admin ID</label>
+      <input
+        id="username"
+        class="login-input"
+        type="text"
+        autocomplete="username"
+        placeholder="e.g. EMP001 or ADMIN001"
+        required
+      >
+
+      <label class="login-label" for="password">Password</label>
+      <input
+        id="password"
+        class="login-input"
+        type="password"
+        autocomplete="current-password"
+        placeholder="Enter your password"
+        required
+      >
+
+      <div id="login-error" class="login-error"></div>
+
+      <button id="login-btn" class="btn-login" type="submit">Login</button>
+      <p class="login-hint"><a class="forgot-link" href="forgot-password.html">Forgot password?</a></p>
+      <p class="login-hint">Use the ID and password provided by your administrator.</p>
+    </form>
+
+    <div class="portal-footer">Powered by <span>Aller Technologies</span></div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    const existingUser = getLoggedInUser();
+    if (existingUser && getAuthToken()) {
+      redirectAfterLogin(existingUser);
+    }
+
+    document.getElementById("login-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const button = document.getElementById("login-btn");
+      const errorBox = document.getElementById("login-error");
+
+      errorBox.style.display = "none";
+      errorBox.textContent = "";
+      button.disabled = true;
+      button.textContent = "Signing in...";
+
+      try {
+        const result = await loginUser(username, password);
+        redirectAfterLogin(result.user);
+      } catch (error) {
+        errorBox.textContent = error.message || "Unable to sign in";
+        errorBox.style.display = "block";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Login";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FEAMS - Reports</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .page-header { margin-bottom: 20px; }
+    .page-header h2 { font-size: 1.4rem; font-weight: 800; color: var(--text-main); }
+    .page-header p { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
+
+    .report-section { margin-bottom: 20px; }
+    .report-section .page-subtitle { margin: -6px 0 18px; }
+
+    .report-controls { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+    .report-controls .form-group { margin: 0; min-width: 220px; }
+    .report-controls .btn { padding: 12px 22px; }
+    .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Status message under the buttons (the script sets its class to "success" or "error") */
+    #reportMessage { display: none; margin-top: 16px; padding: 12px 14px; border-radius: 8px; border-left: 4px solid transparent; font-size: 0.92rem; font-weight: 500; overflow-wrap: anywhere; }
+    #reportMessage.success { display: block; background: #e8f8ee; color: #166b3c; border-left-color: var(--accent-green); }
+    #reportMessage.error { display: block; background: #fdecec; color: #a8151e; border-left-color: var(--brand-red); }
+
+    .report-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .info-tile { padding: 16px; background: var(--brand-teal-light); border: 1px solid #cfe5ed; border-radius: var(--radius-md); }
+    .info-tile strong { display: block; margin-bottom: 6px; color: var(--brand-teal-dark); font-size: 0.95rem; }
+    .info-tile span { color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-container">
+        <img src="images/company-logo.png.png" alt="Aller Technologies Logo">
+      </div>
+      <div>
+        <h2>FEAMS Admin</h2>
+        <p style="color: var(--brand-orange); font-weight: 600; opacity: 1;">System Management</p>
+      </div>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="admin-dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>Admin Dashboard</span></a></li>
+      <li class="nav-group">
+        <a href="employees.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg><span>Employee Management</span></a>
+        <ul class="nav-sub-links">
+          <li><a href="employees.html">Create Employee</a></li>
+          <li><a href="face-registration.html">Face Registration</a></li>
+        </ul>
+      </li>
+      <li><a href="attendance.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/></svg><span>Attendance Logs</span></a></li>
+      <li><a href="reports.html" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>Reports</span></a></li>
+      <li><a href="iot-devices.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg><span>IoT Devices</span></a></li>
+      <li class="nav-spacer"><a href="#" id="logout-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></a></li>
+    </ul>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <h3>Reports</h3>
+      <span id="backendStatus" class="badge badge-warning">Checking Backend...</span>
+    </header>
+
+    <main class="content-body">
+      <div class="page-header">
+        <h2>Attendance Reports</h2>
+        <p>Generate the combined Web + IoT end-of-day attendance report and manage supervisor delivery.</p>
+      </div>
+
+      <section class="card report-section">
+        <h3>Generate Daily EOD Report</h3>
+        <p class="page-subtitle">Select the date for the combined attendance Excel workbook. Emailing sends it to the configured supervisor.</p>
+        <div class="report-controls">
+          <div class="form-group">
+            <label for="reportDate">Report date</label>
+            <input type="date" id="reportDate" required>
+          </div>
+          <button type="button" class="btn" id="downloadReportBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download Excel</button>
+          <button type="button" class="btn btn-orange" id="emailReportBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Email Supervisor</button>
+        </div>
+        <div id="reportMessage" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="card report-section">
+        <h3>Report History</h3>
+        <p class="page-subtitle">Review previous EOD email attempts, recipients, timestamps, and SENT/FAILED results.</p>
+        <a class="btn btn-dark" href="report-history.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Open Report History</a>
+      </section>
+
+      <section class="card report-section">
+        <h3>Automatic EOD Delivery</h3>
+        <div class="report-info">
+          <div class="info-tile"><strong>Schedule</strong><span>Daily at the time configured in backend/.env (default 6:30 PM IST).</span></div>
+          <div class="info-tile"><strong>Report contents</strong><span>Combined Web + IoT attendance, session details, and location alerts.</span></div>
+          <div class="info-tile"><strong>Delivery</strong><span>Uses the configured SUPERVISOR_EMAIL and backend email service.</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/ui.js"></script>
+  <script src="js/config.js"></script><script src="js/auth.js"></script>
+  <script>requireRole("ADMIN");</script><script src="js/api.js"></script><script>attachLogoutHandler();</script>
+  <script>
+    window.addEventListener('DOMContentLoaded',()=>{
+      const dateInput=document.getElementById('reportDate'),downloadBtn=document.getElementById('downloadReportBtn'),emailBtn=document.getElementById('emailReportBtn'),message=document.getElementById('reportMessage'),backendStatus=document.getElementById('backendStatus');
+      const localDate=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};dateInput.value=localDate();
+      const show=(text,type)=>{message.textContent=text;message.className=type};
+      const chosenDate=()=>{if(!dateInput.value){show('Please select a report date.','error');dateInput.focus();return null}return dateInput.value};
+      downloadBtn.addEventListener('click',async()=>{const d=chosenDate();if(!d)return;downloadBtn.disabled=emailBtn.disabled=true;show('Generating Excel report...','success');try{const url=`${API_BASE_URL}/attendance/report/excel?report_date=${encodeURIComponent(d)}`;const headers=typeof authHeaders==='function'?authHeaders({}):{};const response=await fetch(url,{headers});if(!response.ok){let err=`Download failed (${response.status}).`;try{const body=await response.json();err=body.detail||body.message||err;if(typeof err!=='string')err=JSON.stringify(err)}catch(_){}throw new Error(err)}const blob=await response.blob(),objectUrl=URL.createObjectURL(blob),link=document.createElement('a');link.href=objectUrl;link.download=`attendance_report_${d}.xlsx`;document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(objectUrl);show(`Excel report for ${d} downloaded.`,'success');backendStatus.className='badge badge-success';backendStatus.textContent='Backend Connected'}catch(e){show(e.message||'Could not download report.','error');backendStatus.className='badge badge-warning';backendStatus.textContent='Report Error'}finally{downloadBtn.disabled=emailBtn.disabled=false}});
+      emailBtn.addEventListener('click',async()=>{const d=chosenDate();if(!d)return;if(!confirm(`Email the combined Web + IoT attendance report for ${d} to the configured supervisor?`))return;downloadBtn.disabled=emailBtn.disabled=true;show('Sending report to supervisor...','success');try{const result=await apiFetch(`/attendance/report/email?report_date=${encodeURIComponent(d)}`,{method:'POST'});show(result.message||`Report emailed successfully${result.recipient_email?' to '+result.recipient_email:''}.`,'success');backendStatus.className='badge badge-success';backendStatus.textContent='Backend Connected'}catch(e){show(e.message||'Could not email report. Check backend email configuration.','error');backendStatus.className='badge badge-warning';backendStatus.textContent='Email Error'}finally{downloadBtn.disabled=emailBtn.disabled=false}});
+      backendStatus.className='badge badge-success';backendStatus.textContent='Reports Ready';
+    });
+  </script>
+</body></html>
